@@ -1094,25 +1094,33 @@
       </div>
       <div class="page-subtitle">The world's most loved courses</div>
 
-      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
-        <select id="regionFilter" onchange="applyExploreFilter()" style="font-size:13px;font-weight:500;border:1.5px solid var(--border);border-radius:20px;padding:8px 16px;background:white;color:var(--text);font-family:var(--font-body);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%226%22><path d=%22M0 0l5 6 5-6z%22 fill=%22%23666%22/></svg>');background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;">
-          <option value="world">🌍 World</option>
-          <option value="usa">🇺🇸 USA</option>
-          <option value="ca">🌴 California</option>
-          <option value="ny">New York</option>
-          <option value="fl">Florida</option>
-          <option value="tx">Texas</option>
-          <option value="az">Arizona</option>
-          <option value="sc">Scotland</option>
-          <option value="ie">Ireland</option>
-          <option value="au">Australia</option>
-          <option value="gb">England</option>
-        </select>
-        <select id="sortFilter" onchange="applyExploreFilter()" style="font-size:13px;font-weight:500;border:1.5px solid var(--border);border-radius:20px;padding:8px 16px;background:white;color:var(--text);font-family:var(--font-body);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%226%22><path d=%22M0 0l5 6 5-6z%22 fill=%22%23666%22/></svg>');background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;">
-          <option value="rating">⭐ Top Rated</option>
-          <option value="logs">📊 Most Logged</option>
-        </select>
+      <!-- Region picker -->
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">Region</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="regionPills">
+          <div class="filter-pill active" onclick="setRegion(this,'world')">🌍 World</div>
+          <div class="filter-pill" onclick="setRegion(this,'usa')">USA</div>
+          <div class="filter-pill" onclick="setRegion(this,'ca')">California</div>
+          <div class="filter-pill" onclick="setRegion(this,'sc')">Scotland</div>
+          <div class="filter-pill" onclick="setRegion(this,'ie')">Ireland</div>
+          <div class="filter-pill" onclick="setRegion(this,'au')">Australia</div>
+          <div class="filter-pill" onclick="setRegion(this,'gb')">England</div>
+          <div class="filter-pill" onclick="setRegion(this,'ny')">New York</div>
+          <div class="filter-pill" onclick="setRegion(this,'fl')">Florida</div>
+          <div class="filter-pill" onclick="setRegion(this,'tx')">Texas</div>
+          <div class="filter-pill" onclick="setRegion(this,'az')">Arizona</div>
+        </div>
       </div>
+      <!-- Sort picker -->
+      <div style="margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">Sort by</div>
+        <div style="display:flex;gap:6px;" id="sortPills">
+          <div class="filter-pill active" onclick="setSort(this,'rating')">⭐ Top Rated</div>
+          <div class="filter-pill" onclick="setSort(this,'logs')">📊 Most Logged</div>
+        </div>
+      </div>
+      <input type="hidden" id="regionFilter" value="world">
+      <input type="hidden" id="sortFilter" value="rating">
 
       <div id="leaderboardContent"><div class="loading">Loading rankings...</div></div>
     </div>
@@ -1261,12 +1269,22 @@
       <span class="nav-label">Log Round</span>
     </div>
     <div class="nav-item" onclick="switchPage('explore')" id="nav-explore">
-      <!-- Leaderboard bars -->
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="14" width="4" height="7" rx="1"/>
-        <rect x="9" y="9" width="4" height="12" rx="1"/>
-        <rect x="16" y="4" width="4" height="17" rx="1"/>
-        <path d="M4 14l5-5 4 3 5-7" stroke-width="1.5"/>
+      <!-- Clean golf cart -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Cart body -->
+        <path d="M2 10h8v5H2z" rx="1"/>
+        <!-- Roof -->
+        <path d="M2 10 C2 7 4 6 6 6 L10 6 L10 10"/>
+        <!-- Steering/front -->
+        <path d="M10 12h5l2-4h3"/>
+        <!-- Axle bottom -->
+        <path d="M2 15h13"/>
+        <!-- Wheels -->
+        <circle cx="5" cy="17" r="2"/>
+        <circle cx="15" cy="17" r="2"/>
+        <!-- Flag on back -->
+        <line x1="20" y1="8" x2="20" y2="4"/>
+        <path d="M20 4 L23 5.5 L20 7" fill="currentColor" stroke="none"/>
       </svg>
       <span class="nav-label">Explore</span>
     </div>
@@ -4631,6 +4649,20 @@ function setFilter(el, filter) {
 }
 
 function applyExploreFilter() {
+  loadLeaderboard();
+}
+
+function setRegion(el, value) {
+  document.querySelectorAll('#regionPills .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('regionFilter').value = value;
+  loadLeaderboard();
+}
+
+function setSort(el, value) {
+  document.querySelectorAll('#sortPills .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sortFilter').value = value;
   loadLeaderboard();
 }
 
